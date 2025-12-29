@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk User Upload - CMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/static/js/auth_guard.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 font-sans">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 fixed top-0 left-0 right-0 z-50">
+        <div class="px-4 lg:px-6">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-semibold text-slate-900">CMS</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-500 hidden sm:block" id="userEmail"></span>
+                    <button onclick="logout()"
+                        class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        <span class="hidden sm:inline">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Layout Container -->
+    <div class="flex pt-16">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-slate-200 fixed left-0 top-16 bottom-0 overflow-y-auto">
+            <nav class="p-4 space-y-1">
+                <a href="/dashboard"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/admin/upload"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    Upload Circular
+                </a>
+                <a href="/admin/categories"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                        </path>
+                    </svg>
+                    Categories
+                </a>
+                <a href="/admin/users"
+                    class="nav-link nav-link-active flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Users
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-6 lg:p-8">
+            <div class="max-w-2xl">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <h1 class="text-2xl font-semibold text-slate-900">Bulk User Creation</h1>
+                    <p class="text-slate-500 mt-1">Import multiple users from a CSV file</p>
+                </div>
+
+                <!-- Instructions Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+                    <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        CSV Format Guide
+                    </h2>
+
+                    <p class="text-sm text-slate-600 mb-4">Upload a CSV file with <strong class="text-slate-900">no
+                            headers</strong>. Each row should contain:</p>
+
+                    <div class="bg-slate-900 rounded-xl p-4 mb-5 font-mono text-sm text-slate-300 overflow-x-auto">
+                        <div class="text-emerald-400">email@college.edu, Student, CSE, 3</div>
+                        <div class="text-blue-400">prof@college.edu, Faculty, ECE, All</div>
+                        <div class="text-amber-400">admin@college.edu, Admin, , All</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-semibold text-slate-900 mb-3 text-sm">Field Requirements</h3>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 mt-0.5">•</span>
+                                    <span><strong class="text-slate-900">Email:</strong> Required, lowercase</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 mt-0.5">•</span>
+                                    <span><strong class="text-slate-900">Role:</strong> Admin, Faculty, Student</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 mt-0.5">•</span>
+                                    <span><strong class="text-slate-900">Dept:</strong> Required for Students</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 mt-0.5">•</span>
+                                    <span><strong class="text-slate-900">Year:</strong> 1, 2, 3, 4, or All</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-900 mb-3 text-sm">Reconciliation Logic</h3>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-slate-400 mt-0.5">•</span>
+                                    <span>Both exist → <span class="text-slate-500 font-medium">Skipped</span></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 mt-0.5">•</span>
+                                    <span>New user → <span class="text-emerald-600 font-medium">Created</span></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-500 mt-0.5">•</span>
+                                    <span>Password = email <span class="text-slate-500">(temporary)</span></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div id="msg" class="hidden mb-5 p-4 rounded-xl text-sm font-medium"></div>
+
+                    <form id="bulkForm">
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Select CSV File</label>
+                            <input type="file" name="file" accept=".csv" required
+                                class="w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl">
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            Process Users
+                        </button>
+                    </form>
+
+                    <!-- Results Log -->
+                    <div id="logs" class="mt-5"></div>
+                </div>
+            </div>
+
+            <script src="/static/js/main.js"></script>
+            <script>
+                // Display user email
+                document.addEventListener('DOMContentLoaded', function () {
+                    const email = localStorage.getItem('cms_email');
+                    const emailEl = document.getElementById('userEmail');
+                    if (email && emailEl) emailEl.textContent = email;
+                });
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    const token = localStorage.getItem('cms_token');
+                    if (!token) { window.location.href = '/login'; return; }
+
+                    fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+                        .then(r => r.ok ? r.json() : Promise.reject())
+                        .then(user => {
+                            if (user.role !== 'Admin') {
+                                alert('Admin access required');
+                                window.location.href = '/dashboard';
+                            }
+                        })
+                        .catch(() => {
+                            localStorage.clear();
+                            window.location.href = '/login';
+                        });
+                });
+
+                document.getElementById('bulkForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const msg = document.getElementById('msg');
+                    const logs = document.getElementById('logs');
+                    const token = localStorage.getItem('cms_token');
+                    const formData = new FormData(this);
+                    const submitBtn = this.querySelector('button[type="submit"]');
+
+                    msg.className = 'mb-5 p-4 rounded-xl text-sm font-medium bg-blue-50 text-blue-700';
+                    msg.textContent = 'Processing users...';
+                    msg.classList.remove('hidden');
+                    logs.innerHTML = '';
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                    fetch('/api/admin/bulk_users', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + token },
+                        body: formData
+                    })
+                        .then(r => r.json())
+                        .then(data => {
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                            if (data.success) {
+                                msg.className = 'mb-5 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700';
+                                msg.innerHTML = '<span class="font-semibold">Success!</span> Created ' + data.created + ' users, Skipped ' + data.skipped;
+                                msg.classList.remove('hidden');
+
+                                if (data.details && data.details.length > 0) {
+                                    logs.innerHTML = '<div class="mt-5 border border-slate-200 rounded-xl overflow-hidden"><div class="bg-slate-50 px-4 py-2 border-b border-slate-200"><p class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Processing Details</p></div><div class="max-h-60 overflow-y-auto p-3 space-y-1.5">' + data.details.map(line =>
+                                        '<div class="text-xs font-mono p-2.5 bg-slate-50 rounded-lg text-slate-600">' + escapeHtml(line) + '</div>'
+                                    ).join('') + '</div></div>';
+                                }
+
+                                this.reset();
+                            } else {
+                                msg.className = 'mb-5 p-4 rounded-xl text-sm font-medium bg-red-50 text-red-700';
+                                msg.textContent = data.error || 'Upload failed';
+                                msg.classList.remove('hidden');
+                            }
+                        })
+                        .catch(() => {
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            msg.className = 'mb-5 p-4 rounded-xl text-sm font-medium bg-red-50 text-red-700';
+                            msg.textContent = 'Network error';
+                            msg.classList.remove('hidden');
+                        });
+                });
+
+                function escapeHtml(text) {
+                    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+                    return text.replace(/[&<>"']/g, m => map[m]);
+                }
+            </script>
+        </main>
+    </div>
+</body>
+
+</html>

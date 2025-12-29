@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories - CMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/static/js/auth_guard.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 font-sans">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 fixed top-0 left-0 right-0 z-50">
+        <div class="px-4 lg:px-6">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-semibold text-slate-900">CMS</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-500 hidden sm:block" id="userEmail"></span>
+                    <button onclick="logout()"
+                        class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        <span class="hidden sm:inline">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Layout Container -->
+    <div class="flex pt-16">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-slate-200 fixed left-0 top-16 bottom-0 overflow-y-auto">
+            <nav class="p-4 space-y-1">
+                <a href="/dashboard"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="/admin/upload"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    Upload Circular
+                </a>
+                <a href="/admin/categories"
+                    class="nav-link nav-link-active flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                        </path>
+                    </svg>
+                    Categories
+                </a>
+                <a href="/admin/users"
+                    class="nav-link flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Users
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-6 lg:p-8">
+            <div class="max-w-xl">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <h1 class="text-2xl font-semibold text-slate-900">Categories</h1>
+                    <p class="text-slate-500 mt-1">Organize circulars by category</p>
+                </div>
+
+                <!-- Add Category Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+                    <h2 class="text-base font-semibold text-slate-900 mb-4">Add New Category</h2>
+
+                    <div id="msg" class="hidden mb-4 p-4 rounded-xl text-sm font-medium"></div>
+
+                    <form id="addCategoryForm">
+                        <div class="flex gap-3">
+                            <input type="text" id="categoryName" required
+                                class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                placeholder="e.g., Scholarship, Event, Exam">
+                            <button type="submit"
+                                class="inline-flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                Add
+                            </button>
+                        </div>
+                        <p class="mt-3 text-sm text-slate-500">Category names are automatically formatted to Title Case
+                        </p>
+                    </form>
+                </div>
+
+                <!-- Categories List Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h2 class="text-base font-semibold text-slate-900 mb-4">Existing Categories</h2>
+                    <div id="categoriesList">
+                        <div class="flex items-center justify-center py-8">
+                            <svg class="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="/static/js/main.js"></script>
+            <script>
+                // Display user email
+                document.addEventListener('DOMContentLoaded', function () {
+                    const email = localStorage.getItem('cms_email');
+                    const emailEl = document.getElementById('userEmail');
+                    if (email && emailEl) emailEl.textContent = email;
+                });
+
+                const token = localStorage.getItem('cms_token');
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    if (!token) { window.location.href = '/login'; return; }
+
+                    fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+                        .then(r => r.ok ? r.json() : Promise.reject())
+                        .then(user => {
+                            if (user.role !== 'Admin') {
+                                alert('Admin access required');
+                                window.location.href = '/dashboard';
+                            } else {
+                                loadCategories();
+                            }
+                        })
+                        .catch(() => {
+                            localStorage.clear();
+                            window.location.href = '/login';
+                        });
+                });
+
+                function loadCategories() {
+                    const list = document.getElementById('categoriesList');
+                    list.innerHTML = '<div class="flex items-center justify-center py-8"><svg class="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></div>';
+
+                    fetch('/api/categories')
+                        .then(r => r.json())
+                        .then(categories => {
+                            if (categories.length === 0) {
+                                list.innerHTML = '<div class="text-center py-12"><svg class="mx-auto w-12 h-12 text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg><p class="text-slate-500 font-medium">No categories yet</p><p class="text-slate-400 text-sm mt-1">Add your first category above</p></div>';
+                                return;
+                            }
+
+                            list.innerHTML = '<div class="space-y-2">' + categories.map(cat =>
+                                '<div class="group flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">' +
+                                '<div class="flex items-center gap-3">' +
+                                '<div class="w-2.5 h-2.5 rounded-full bg-blue-500"></div>' +
+                                '<span class="text-sm font-medium text-slate-900">' + escapeHtml(cat) + '</span>' +
+                                '</div>' +
+                                '<button onclick="deleteCategory(\'' + escapeHtml(cat) + '\')" class="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all">Delete</button>' +
+                                '</div>'
+                            ).join('') + '</div>';
+                        })
+                        .catch(err => {
+                            list.innerHTML = '<div class="text-center py-8"><p class="text-red-600 font-medium">Error loading categories</p></div>';
+                        });
+                }
+
+                document.getElementById('addCategoryForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const name = document.getElementById('categoryName').value.trim();
+                    const msg = document.getElementById('msg');
+
+                    if (!name) {
+                        msg.className = 'mb-4 p-4 rounded-xl text-sm font-medium bg-red-50 text-red-700';
+                        msg.textContent = 'Category name is required';
+                        msg.classList.remove('hidden');
+                        return;
+                    }
+
+                    fetch('/api/admin/categories', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ name: name })
+                    })
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                msg.className = 'mb-4 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700';
+                                msg.textContent = 'Category added successfully';
+                                msg.classList.remove('hidden');
+                                document.getElementById('categoryName').value = '';
+                                loadCategories();
+                                setTimeout(() => msg.classList.add('hidden'), 3000);
+                            } else {
+                                msg.className = 'mb-4 p-4 rounded-xl text-sm font-medium bg-red-50 text-red-700';
+                                msg.textContent = data.error || 'Failed to add category';
+                                msg.classList.remove('hidden');
+                            }
+                        })
+                        .catch(() => {
+                            msg.className = 'mb-4 p-4 rounded-xl text-sm font-medium bg-red-50 text-red-700';
+                            msg.textContent = 'Network error';
+                            msg.classList.remove('hidden');
+                        });
+                });
+
+                function deleteCategory(cat) {
+                    if (!confirm('Delete "' + cat + '"?')) return;
+
+                    fetch('/api/admin/categories', {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ name: cat })
+                    })
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                loadCategories();
+                            } else {
+                                alert('Failed: ' + (data.error || 'Unknown error'));
+                            }
+                        })
+                        .catch(() => alert('Network error'));
+                }
+
+                function escapeHtml(text) {
+                    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+                    return text.replace(/[&<>"']/g, m => map[m]);
+                }
+            </script>
+        </main>
+    </div>
+</body>
+
+</html>
